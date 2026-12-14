@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruta Mundial | Guía Inteligente de Viajes, Gastronomía y Tradiciones</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            ocean: {
+              900: '#0A2540',
+              800: '#10375C',
+              700: '#1B4F72',
+            },
+            terracotta: {
+              600: '#C85A32',
+              500: '#E06D44',
+              100: '#FCECE6',
+            },
+            emeraldworld: {
+              700: '#0F6E58',
+              600: '#158A6F',
+              100: '#E3F5F0',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Utilidades personalizadas para scroll suave y transiciones */
+    html {
+      scroll-behavior: smooth;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.97) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .animate-modal {
+      animation: fadeInScale 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-cream text-slate-800 antialiased selection:bg-terracotta-100 selection:text-terracotta-600">
+
+  <!-- =========================================================================
+       NOTIFICACIÓN FLOTANTE (TOAST) - REEMPLAZO ELEGANTE PARA ALERTAS
+       ========================================================================= -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =========================================================================
+       HEADER & SELECTOR DE UBICACIÓN ACTUAL ("¿DÓNDE ESTÁS AHORA?")
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        
+        <!-- Logo y Nombre -->
+        <div class="flex items-center justify-between">
+          <a href="#" class="flex items-center gap-3 group">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-ocean-900 via-emeraldworld-700 to-terracotta-600 p-0.5 shadow-md group-hover:scale-105 transition-transform">
+              <div class="w-full h-full bg-ocean-900 rounded-[14px] flex items-center justify-center text-amber-300">
+                <i data-lucide="globe" class="w-6 h-6"></i>
+              </div>
+            </div>
+            <div>
+              <span class="font-serif text-xl sm:text-2xl font-extrabold tracking-tight text-ocean-900 block leading-none">
+                Ruta <span class="text-terracotta-600">Mundial</span>
+              </span>
+              <span class="text-xs text-slate-500 font-medium">
+                Tiempos reales, paradas gastronómicas y cultura viva
+              </span>
+            </div>
+          </a>
+
+          <!-- Botón acceso rápido Asistente IA en móvil -->
+          <a href="#asistente-ia" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ocean-900 text-white text-xs font-bold shadow-sm">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+            <span>Crear Ruta IA</span>
+          </a>
+        </div>
+
+        <!-- Selector de Ubicación Actual + GPS -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="flex-1 sm:flex-initial flex items-center gap-2.5 bg-emeraldworld-100/70 border border-emeraldworld-700/20 rounded-2xl px-3.5 py-2">
+            <div class="w-8 h-8 rounded-xl bg-emeraldworld-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <i data-lucide="navigation" class="w-4 h-4"></i>
+            </div>
+            <div class="flex flex-col min-w-0 flex-1">
+              <label for="origin-select" class="text-[10px] font-extrabold uppercase tracking-wider text-emeraldworld-700">
+                ¿Dónde estás ahora?
+              </label>
+              <select
+                id="origin-select"
+                class="bg-transparent text-sm font-bold text-ocean-900 focus:outline-none cursor-pointer truncate pr-2"
+              >
+                <!-- Opciones pobladas dinámicamente desde JS -->
+              </select>
+            </div>
+          </div>
+
+          <button
+            id="gps-btn"
+            type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white hover:bg-stone-100 text-ocean-900 border border-stone-300 text-xs font-bold shadow-sm transition cursor-pointer"
+            title="Detectar mi ubicación actual mediante GPS"
+          >
+            <i data-lucide="crosshair" class="w-4 h-4 text-terracotta-600"></i>
+            <span class="hidden sm:inline">Detectar GPS</span>
+          </button>
+
+          <a
+            href="#asistente-ia"
+            class="hidden lg:inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-ocean-900 hover:bg-ocean-800 text-white text-xs font-bold shadow-md transition"
+          >
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+            <span>Generador IA</span>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       HERO SECTION EDITORIAL CON BUSCADOR GLOBAL
+       ========================================================================= -->
+  <section class="relative overflow-hidden bg-ocean-900 text-white">
+    <!-- Patrón sutil de mapa/coordenadas -->
+    <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#FCD34D_1px,transparent_1px)] [background-size:24px_24px]"></div>
+    <div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-terracotta-600/20 blur-3xl pointer-events-none"></div>
+    <div class="absolute -left-24 -bottom-24 w-96 h-96 rounded-full bg-emeraldworld-600/25 blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 relative z-10">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-amber-300 text-xs font-bold mb-5">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+          <span id="hero-origin-badge">Calculando rutas y tiempos reales desde Machala, Ecuador</span>
+        </div>
+
+        <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12] mb-4">
+          Explora el mundo, calcula tu ruta y descubre
+          <span class="italic text-amber-300">dónde parar a comer.</span>
+        </h1>
+
+        <p class="text-slate-200 text-base sm:text-lg leading-relaxed mb-8 max-w-2xl">
+          Desde escapadas en carretera por Ecuador hasta travesías intercontinentales. Conoce exactamente a cuánto tiempo estás, qué comer en las paradas intermedias y las tradiciones vivas de cada destino.
+        </p>
+
+        <!-- Barra de búsqueda global -->
+        <div class="relative max-w-2xl">
+          <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Buscar destino, país, plato típico o fiesta (ej. Zaruma, Kioto, Ramen, Tigrillo, Cusco)..."
+            class="w-full pl-12 pr-12 py-4 rounded-2xl bg-white text-slate-900 placeholder-slate-400 text-sm sm:text-base font-medium shadow-2xl focus:outline-none focus:ring-4 focus:ring-amber-400/40"
+          />
+          <button
+            id="clear-search-btn"
+            type="button"
+            class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-600 transition cursor-pointer"
+            aria-label="Limpiar búsqueda"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       CONTENIDO PRINCIPAL: FILTROS POR CONTINENTE Y CUADRÍCULA DE DESTINOS
+       ========================================================================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    
+    <!-- Barra de Filtros por Continente / Región -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div id="continent-filters" class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 no-scrollbar">
+        <!-- Botones generados dinámicamente -->
+      </div>
+
+      <div class="flex items-center justify-between md:justify-end gap-4 text-sm">
+        <span id="results-counter" class="text-slate-600 font-medium">
+          Mostrando 12 destinos
+        </span>
+        <select
+          id="sort-select"
+          class="bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs font-bold text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-900/20 cursor-pointer"
+        >
+          <option value="featured">Orden: Destacados</option>
+          <option value="nearest">Más cercanos primero</option>
+          <option value="farthest">Más lejanos primero</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Cuadrícula de Tarjetas de Destinos -->
+    <div id="destinations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+      <!-- Tarjetas renderizadas dinámicamente -->
+    </div>
+
+    <!-- Estado vacío si no hay resultados -->
+    <div id="empty-state" class="hidden bg-white rounded-3xl border border-stone-200 p-12 text-center shadow-sm my-6">
+      <div class="w-16 h-16 rounded-2xl bg-stone-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="map-pin-off" class="w-8 h-8"></i>
+      </div>
+      <h3 class="font-serif text-2xl font-bold text-ocean-900 mb-2">
+        No encontramos ese destino en el catálogo rápido
+      </h3>
+      <p class="text-slate-600 text-sm max-w-md mx-auto mb-6">
+        ¡No te preocupes! Puedes generar una ruta personalizada con tiempos, paradas para comer y tradiciones usando nuestro <strong>Asistente IA de Rutas</strong> justo debajo.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button
+          id="reset-filters-btn"
+          type="button"
+          class="px-5 py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-slate-800 text-xs font-bold transition cursor-pointer"
+        >
+          Ver todos los destinos
+        </button>
+        <a
+          href="#asistente-ia"
+          class="px-5 py-2.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-500 text-white text-xs font-bold transition"
+        >
+          Crear ruta personalizada ahora
+        </a>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         ASISTENTE IA DE RUTAS INTEGRADO (GENERADOR DE ITINERARIOS GLOBALES)
+         ======================================================================= -->
+    <section id="asistente-ia" class="mt-16 scroll-mt-24">
+      <div class="bg-gradient-to-br from-ocean-900 via-ocean-800 to-slate-900 rounded-[2rem] p-6 sm:p-10 lg:p-12 text-white shadow-2xl relative overflow-hidden border border-white/10">
+        <div class="absolute right-0 top-0 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative z-10">
+          <!-- Formulario del Generador -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/30 text-amber-300 text-xs font-bold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Planificador Inteligente Universal</span>
+            </div>
+
+            <h2 class="font-serif text-2xl sm:text-3xl font-extrabold leading-tight">
+              ¿Quieres ir a otro rincón del mundo?
+            </h2>
+            <p class="text-slate-300 text-sm leading-relaxed">
+              Escribe cualquier ciudad, maravilla natural o país del mundo (ej. <em>Baños de Agua Santa, Santorini, Seúl, Cartago, Patagonia, El Cairo</em>) y calcularemos al instante tu ruta desde <strong id="ai-origin-label" class="text-amber-300">Machala, Ecuador</strong>.
+            </p>
+
+            <form id="ai-route-form" class="space-y-4">
+              <div>
+                <label for="ai-destination-input" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Destino deseado
+                </label>
+                <input
+                  id="ai-destination-input"
+                  type="text"
+                  required
+                  placeholder="Ej. Santorini, Grecia o Baños, Ecuador..."
+                  class="w-full px-4 py-3.5 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:bg-white/15"
+                />
+              </div>
+
+              <div>
+                <label for="ai-style-select" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Enfoque de tu viaje
+                </label>
+                <select
+                  id="ai-style-select"
+                  class="w-full px-4 py-3.5 rounded-2xl bg-ocean-900 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer"
+                >
+                  <option value="gastronomia">Gastronomía típica y paradas en ruta</option>
+                  <option value="cultura">Cultura, historia y tradiciones ancestrales</option>
+                  <option value="aventura">Naturaleza, paisajes y aventura</option>
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full py-3.5 px-6 rounded-2xl bg-terracotta-600 hover:bg-terracotta-500 text-white font-extrabold text-sm shadow-lg shadow-terracotta-600/30 flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                <i data-lucide="wand-2" class="w-4 h-4"></i>
+                <span>Generar Itinerario y Paradas</span>
+              </button>
+            </form>
+
+            <!-- Sugerencias rápidas -->
+            <div class="pt-2">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                Prueba rápida con un clic:
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-quick-dest="Baños de Agua Santa, Ecuador" class="quick-ai-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer">
+                  🇪🇨 Baños de Agua Santa
+                </button>
+                <button type="button" data-quick-dest="Santorini, Grecia" class="quick-ai-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer">
+                  🇬🇷 Santorini
+                </button>
+                <button type="button" data-quick-dest="Cartagena de Indias, Colombia" class="quick-ai-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer">
+                  🇨🇴 Cartagena
+                </button>
+                <button type="button" data-quick-dest="Seúl, Corea del Sur" class="quick-ai-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer">
+                  🇰🇷 Seúl
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resultado Generado por el Asistente -->
+          <div class="lg:col-span-7">
+            <div id="ai-result-card" class="bg-white text-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl border border-stone-200 min-h-[340px] flex flex-col justify-between">
+              <!-- Contenido inicial de ejemplo listo para interactuar -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       FOOTER EDITORIAL
+       ========================================================================= -->
+  <footer class="bg-white border-t border-stone-200 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-ocean-900 text-amber-300 flex items-center justify-center">
+          <i data-lucide="globe" class="w-4 h-4"></i>
+        </div>
+        <span class="font-serif font-extrabold text-ocean-900">Ruta Mundial</span>
+      </div>
+      <p class="text-xs text-slate-500 text-center sm:text-right">
+        Cálculo geodésico Haversine en tiempo real • Paradas gastronómicas y patrimonio cultural de los 5 continentes.
+      </p>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       MODAL DETALLADO DE DESTINO (3 PESTAÑAS INTERACTIVAS)
+       ========================================================================= -->
+  <div
+    id="destination-modal"
+    class="hidden fixed inset-0 z-50 bg-ocean-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div
+      id="modal-panel"
+      class="bg-white w-full max-w-4xl rounded-[2rem] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col animate-modal"
+    >
+      <!-- Cabecera del Modal -->
+      <div class="relative h-56 sm:h-64 shrink-0 bg-ocean-900">
+        <img
+          id="modal-image"
+          src=""
+          alt=""
+          class="w-full h-full object-cover opacity-80"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-ocean-900 via-ocean-900/50 to-transparent"></div>
+
+        <button
+          id="close-modal-btn"
+          type="button"
+          class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/40 hover:bg-black/65 backdrop-blur-md text-white flex items-center justify-center transition cursor-pointer"
+          aria-label="Cerrar detalles"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div class="absolute bottom-5 left-6 right-6 text-white">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="modal-badge-region" class="px-3 py-1 rounded-full bg-terracotta-600 text-white text-xs font-bold shadow-sm">
+              Continente • País
+            </span>
+            <span id="modal-badge-season" class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-semibold">
+              Mejor época
+            </span>
+          </div>
+          <h2 id="modal-title" class="font-serif text-2xl sm:text-4xl font-extrabold leading-tight">
+            Nombre del Destino
+          </h2>
+        </div>
+      </div>
+
+      <!-- Barra de Resumen de Viaje Dinámico -->
+      <div class="bg-cream border-b border-stone-200 px-6 py-3.5 shrink-0">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-emeraldworld-100 text-emeraldworld-700 flex items-center justify-center shrink-0">
+              <i data-lucide="map-pin" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold uppercase text-slate-500">Tu Origen</p>
+              <p id="modal-origin-name" class="text-xs font-extrabold text-ocean-900 truncate">Machala, Ecuador</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-terracotta-100 text-terracotta-600 flex items-center justify-center shrink-0">
+              <i data-lucide="clock" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold uppercase text-slate-500">Tiempo y Distancia</p>
+              <p id="modal-duration-distance" class="text-xs font-extrabold text-terracotta-600">1h 45m • 92 km</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+              <i data-lucide="plane" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold uppercase text-slate-500">Modo de Viaje</p>
+              <p id="modal-transport-mode" class="text-xs font-extrabold text-ocean-900 truncate">En auto / bus</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pestañas de Navegación del Modal -->
+      <div class="flex border-b border-stone-200 bg-white px-4 sm:px-6 shrink-0 overflow-x-auto no-scrollbar">
+        <button
+          type="button"
+          data-tab="ruta"
+          class="modal-tab-btn flex items-center gap-2 px-4 py-3.5 text-xs sm:text-sm font-extrabold border-b-2 border-terracotta-600 text-terracotta-600 whitespace-nowrap transition cursor-pointer"
+        >
+          <i data-lucide="navigation" class="w-4 h-4"></i>
+          <span>1. Ruta y Dónde Parar a Comer</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="comida"
+          class="modal-tab-btn flex items-center gap-2 px-4 py-3.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-ocean-900 whitespace-nowrap transition cursor-pointer"
+        >
+          <i data-lucide="utensils" class="w-4 h-4"></i>
+          <span>2. Mejores Restaurantes y Platos</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="cultura"
+          class="modal-tab-btn flex items-center gap-2 px-4 py-3.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-ocean-900 whitespace-nowrap transition cursor-pointer"
+        >
+          <i data-lucide="landmark" class="w-4 h-4"></i>
+          <span>3. Cultura y Tradiciones Vivas</span>
+        </button>
+      </div>
+
+      <!-- Cuerpo Scrolleable del Modal -->
+      <div id="modal-body-content" class="p-6 sm:p-8 overflow-y-auto flex-1 space-y-6 bg-white">
+        <!-- Contenido dinámico de la pestaña activa -->
+      </div>
+
+      <!-- Pie del Modal -->
+      <div class="px-6 py-4 bg-cream border-t border-stone-200 flex items-center justify-between shrink-0">
+        <button
+          id="modal-fav-btn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-stone-300 hover:bg-rose-50 text-xs font-bold text-slate-700 transition cursor-pointer"
+        >
+          <i data-lucide="heart" class="w-4 h-4"></i>
+          <span>Guardar en favoritos</span>
+        </button>
+
+        <button
+          id="modal-done-btn"
+          type="button"
+          class="px-6 py-2.5 rounded-xl bg-ocean-900 hover:bg-ocean-800 text-white text-xs font-bold transition cursor-pointer"
+        >
+          Listo, cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       LÓGICA JAVASCRIPT COMPLETA (DATOS, HAVERSINE, GPS, RENDER Y ASISTENTE IA)
+       ========================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. BASE DE DATOS DE CIUDADES DE ORIGEN
+    // -------------------------------------------------------------------------
+    const ORIGIN_CITIES = [
+      { id: 'machala', name: 'Machala, Ecuador', country: 'Ecuador', continent: 'América', lat: -3.2581, lng: -79.9554, hub: 'Guayaquil (GYE)' },
+      { id: 'quito', name: 'Quito, Ecuador', country: 'Ecuador', continent: 'América', lat: -0.1807, lng: -78.4678, hub: 'Quito (UIO)' },
+      { id: 'guayaquil', name: 'Guayaquil, Ecuador', country: 'Ecuador', continent: 'América', lat: -2.1894, lng: -79.8891, hub: 'Guayaquil (GYE)' },
+      { id: 'lima', name: 'Lima, Perú', country: 'Perú', continent: 'América', lat: -12.0464, lng: -77.0428, hub: 'Lima (LIM)' },
+      { id: 'bogota', name: 'Bogotá, Colombia', country: 'Colombia', continent: 'América', lat: 4.7110, lng: -74.0721, hub: 'Bogotá (BOG)' },
+      { id: 'cdmx', name: 'Ciudad de México, México', country: 'México', continent: 'América', lat: 19.4326, lng: -99.1332, hub: 'CDMX (MEX)' },
+      { id: 'buenos_aires', name: 'Buenos Aires, Argentina', country: 'Argentina', continent: 'América', lat: -34.6037, lng: -58.3816, hub: 'Ezeiza (EZE)' },
+      { id: 'madrid', name: 'Madrid, España', country: 'España', continent: 'Europa', lat: 40.4168, lng: -3.7038, hub: 'Madrid-Barajas (MAD)' },
+      { id: 'miami', name: 'Miami, Estados Unidos', country: 'Estados Unidos', continent: 'América', lat: 25.7617, lng: -80.1918, hub: 'Miami (MIA)' },
+      { id: 'tokio', name: 'Tokio, Japón', country: 'Japón', continent: 'Asia', lat: 35.6762, lng: 139.6503, hub: 'Haneda/Narita (TYO)' }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. BASE DE DATOS DE 12 DESTINOS TURÍSTICOS GLOBALES (ECUADOR + 5 CONTINENTES)
+    // -------------------------------------------------------------------------
+    const DESTINATIONS = [
+      {
+        id: 'zaruma-puyango',
+        name: 'Zaruma y Bosque Petrificado de Puyango',
+        country: 'Ecuador',
+        continent: 'América',
+        isEcuador: true,
+        lat: -3.6914,
+        lng: -79.6117,
+        rating: 4.9,
+        bestTime: 'Todo el año (Mañanas despejadas)',
+        tagline: 'Arquitectura republicana cafetalera y árboles fósiles gigantes de hace 100 millones de años.',
+        image: 'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=1000&q=80',
+        fallbackColor: 'from-amber-700 to-emerald-900',
+        highlights: [
+          'Centro Histórico de Zaruma y sus balcones de madera tallada',
+          'Mina Turística El Sexmo y Mirador El Calvario',
+          'Bosque Petrificado de Puyango (troncos fósiles gigantes)',
+          'Fincas agroturísticas de café de altura orense'
+        ],
+        roadStopsEcuador: [
+          {
+            place: 'Piñas (Orquídea de los Andes)',
+            timing: 'A 1 h 10 min desde Machala (km 65)',
+            spot: 'Paradores de la Entrada a Piñas y Mercado Central',
+            dish: 'Repe blanco, molloco de plátano con queso y café pasado.',
+            tip: 'Ideal para estirar las piernas antes de ascender las curvas hacia la parte alta de El Oro.'
+          },
+          {
+            place: 'Portovelo',
+            timing: 'A 1 h 35 min desde Machala (km 84)',
+            spot: 'Cafeterías junto al Río Amarillo',
+            dish: 'Empanadas de viento recién fritas con jugo de caña.',
+            tip: 'A solo 10 minutos de Zaruma; puedes observar los vestigios de la histórica minería.'
+          }
+        ],
+        restaurants: [
+          {
+            name: 'Cafetería El Portal Zarumeño',
+            specialty: 'Tigrillo Zarumeño Tradicional',
+            price: '$$',
+            description: 'Plátano verde majado en tiesto con queso derretido, huevo frito y chicharrón crocante, servido con café de especialidad cosechado en las laderas locales.'
+          },
+          {
+            name: 'Restaurante La Colina',
+            specialty: 'Gallina Criolla y Repe Lojano/Orense',
+            price: '$$',
+            description: 'Caldo espeso de guineo verde con quesillo y cilantro, acompañado de seco de gallina criolla cocinado a leña.'
+          },
+          {
+            name: 'Finca Café Don Pablo',
+            specialty: 'Cata de Café y Bolón Mixto',
+            price: '$',
+            description: 'Experiencia directa en finca cafetalera con degustación de métodos filtrados y repostería artesanal con panela orgánica.'
+          }
+        ],
+        traditions: {
+          festivals: 'Fiestas de la Virgen del Carmen (Julio) y Fundación de Zaruma (Noviembre)',
+          customs: 'Zaruma es Pueblo Mágico del Ecuador. Sus habitantes mantienen viva la tradición de las tertulias vespertinas con café pasado y música de pasillos frente a sus casonas patrimoniales.',
+          musicAndDress: 'Pasillos ecuatorianos, orfebrería fina en oro y plata, y leyendas mineras como el "Duende de las Minas".',
+          etiquette: 'Saluda amablemente al entrar a las cafeterías tradicionales y prueba siempre el café filtrado en chuspa de tela.'
+        }
+      },
+      {
+        id: 'cuenca-cajas',
+        name: 'Cuenca y Parque Nacional El Cajas',
+        country: 'Ecuador',
+        continent: 'América',
+        isEcuador: true,
+        lat: -2.9001,
+        lng: -79.0059,
+        rating: 4.9,
+        bestTime: 'Junio a Diciembre (Clima seco y soleado)',
+        tagline: 'La Atenas del Ecuador: cúpulas azules coloniales y más de 230 lagunas glaciares en el páramo.',
+        image: 'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?auto=format&fit=crop&w=1000&q=80',
+        fallbackColor: 'from-blue-800 to-indigo-950',
+        highlights: [
+          'Catedral de la Inmaculada Concepción y Parque Calderón',
+          'Laguna Toreadora y Mirador Tres Cruces en El Cajas',
+          'Barranco del Río Tomebamba y Calle Larga',
+          'Talleres del Sombrero de Paja Toquilla'
+        ],
+        roadStopsEcuador: [
+          {
+            place: 'Valle de Yunguilla / Lentag (Azuay)',
+            timing: 'A 2 h 15 min desde Machala (km 135)',
+            spot: 'Hosterías y Kioscos de la Vía Girón-Pasaje',
+            dish: 'Mapahuira con mote, tortillas de maíz en tiesto y jugo de caña.',
+            tip: 'Clima subtropical templado perfecto para descansar tras cruzar la cordillera.'
+          },
+          {
+            place: 'Dos Chorreras (Parque Nacional Cajas)',
+            timing: 'A 30 min antes de Cuenca (Vía Molleturo)',
+            spot: 'Hostería Dos Chorreras / Paradores de Trucha',
+            dish: 'Trucha arcoíris al ajillo con papas doradas y chocolate caliente.',
+            tip: 'Parada icónica rodeada de bosques de quinua (árboles de papel) a más de 3.800 m.'
+          }
+        ],
+        restaurants: [
+          {
+            name: 'Tiesto’s Café Restaurante',
+            specialty: 'Alta Cocina Tradicional en Tiesto',
+            price: '$$$',
+            description: 'Carnes y mariscos servidos en tiestos de barro humeantes con salsas ancestrales de ají de pepa de sambo, mote pillo y llapingachos.'
+          },
+          {
+            name: 'Mercado 10 de Agosto (Patio de Comidas)',
+            specialty: 'Hornado con Mote Pillo y Cascarita',
+            price: '$',
+            description: 'Cerdo hornado en horno de leña con cuero crocante, mote revuelto con huevo y cebollín, y agrio tradicional.'
+          },
+          {
+            name: 'Guajibamba (Calle Larga)',
+            specialty: 'Cuy Asado y Locro de Papa',
+            price: '$$',
+            description: 'Cuy crocante asado al carbón acompañado de papas con salsa de maní y el cremoso locro cuencano con aguacate.'
+          }
+        ],
+        traditions: {
+          festivals: 'Pase del Niño Viajero (24 de Diciembre) y Corpus Christi (Junio)',
+          customs: 'Patrimonio Cultural de la Humanidad. El Pase del Niño Viajero llena las calles de carros alegóricos, cholas cuencanas, danzantes y música folclórica.',
+          musicAndDress: 'Polleras bordadas, blusas de encaje, el auténtico Sombrero de Paja Toquilla y música de bandas de pueblo.',
+          etiquette: 'Lleva abrigo en capas: el clima cambia rápidamente entre el sol andino de la ciudad y la neblina fría de El Cajas.'
+        }
+      },
+      {
+        id: 'galapagos',
+        name: 'Islas Galápagos (Santa Cruz e Isabela)',
+        country: 'Ecuador',
+        continent: 'América',
+        isEcuador: true,
+        lat: -0.7402,
+        lng: -90.3138,
+        rating: 5.0,
+        bestTime: 'Todo el año (Enero-Mayo cálido / Junio-Diciembre buceo)',
+        tagline: 'Santuario vivo de la evolución: tortugas gigantes, lobos marinos y playas de arena blanca.',
+        image: 'https://images.unsplash.com/photo-1544979590-37e9b47eb705?auto=format&fit=crop&w=1000&q=80',
+        fallbackColor: 'from-cyan-700 to-blue-950',
+        highlights: [
+          'Playa Tortuga Bay y Estación Científica Charles Darwin',
+          'Las Grietas y túneles de lava volcánica en Santa Cruz',
+          'Volcán Sierra Negra y Los Túneles en Isla Isabela',
+          'Snorkel con tortugas marinas, tiburones tintoreras y piqueros'
+        ],
+        roadStopsEcuador: [
+          {
+            place: 'Naranjal / Aeropuerto de Guayaquil (GYE)',
+            timing: 'Conexión terrestre + vuelo de 1 h 50 min',
+            spot: 'Paradores de Naranjal y Sala VIP / Cafeterías GYE',
+            dish: 'Bolón de queso con café pasado antes de tramitar la Tarjeta TCT.',
+            tip: 'Debes llegar 2 horas antes al aeropuerto para la inspección de bioseguridad ABG.'
+          },
+          {
+            place: 'Canal de Itabaca (Baltra - Santa Cruz)',
+            timing: 'Llegada al Archipiélago',
+            spot: 'Muelle del Canal de Itabaca',
+            dish: 'Snacks frescos y agua de coco en Puerto Ayora.',
+            tip: 'Cruzarás el canal turquesa en barcaza antes de tomar el bus hacia Puerto Ayora.'
+          }
+        ],
+        restaurants: [
+          {
+            name: 'Calle de los Kioscos (Puerto Ayora)',
+            specialty: 'Pescado Brujo al Ajillo y Langosta',
+            price: '$$',
+            description: 'Por las noches esta calle peatonal se llena de mesas al aire libre para servir pescado "brujo" entero frito, langosta fresca (en temporada) y encocados.'
+          },
+          {
+            name: 'Bahía Mar Restaurante',
+            specialty: 'Ceviche de Canchalagua y Arroz Marinero',
+            price: '$$$',
+            description: 'Especialidades marinas con vista directa a la bahía donde descansan pelícanos y lobos marinos.'
+          }
+        ],
+        traditions: {
+          festivals: 'Provincialización de Galápagos (Febrero) y Festivales de Conservación Marina',
+          customs: 'Una cultura basada en la protección ambiental estricta y la convivencia armónica entre habitantes y fauna silvestre que no teme al ser humano.',
+          musicAndDress: 'Ropa ligera, arte elaborado con materiales reciclados del océano y música costeña ecuatoriana.',
+          etiquette: 'Mantén siempre 2 metros de distancia de los animales, nunca los alimentes ni uses flash al fotografiarlos.'
+        }
+      },
+      {
+        id: 'cusco-machu-picchu',
+        name: 'Cusco y Machu Picchu',
+        country: 'Perú',
+        continent: 'América',
+        isEcuador: false,
+        lat: -13.1631,
+        lng: -72.5450,
+        rating: 5.0,
+        bestTime: 'Abril a Octubre (Temporada seca andina)',
+        tagline: 'La capital del Imperio Inca, arquitectura megalítica perfecta y la ciudadela sagrada entre nubes.',
+        image: 'https://images.unsplash.com/photo-1587595431973-160d0d94add1?auto=format&fit=crop&w=1000&q=80',
+        fallbackColor: 'from-emerald-800 to-stone-900',
+        highlights: [
+          'Ciudadela Inca de Machu Picchu y Montaña Huayna Picchu',
+          'Valle Sagrado de los Incas (Ollantaytambo y Pisac)',
+          'Barrio de San Blas y Piedra de los 12 Ángulos en Cusco',
+          'Montaña de Siete Colores (Vinicunca)'
+        ],
+        restaurants: [
+          {
+            name: 'Chicha por Gastón Acurio (Cusco)',
+            specialty: 'Cocina Regional Andina Contemporánea',
+            price: '$$$',
+            description: 'Chiri Uchu, lechón crocante cusqueño, cebiche de trucha del Valle Sagrado y postres de lúcuma.'
+          },
+          {
+            name: 'Mercado Central de San Pedro',
+            specialty: 'Caldo de Gallina, Choclo con Queso y Jugos',
+            price: '$',
+            description: 'El corazón gastronómico popular de Cusco con jugos de frutas andinas recién exprimidos y panes chuta.'
+          },
+          {
+            name: 'Indio Feliz (Aguas Calientes)',
+            specialty: 'Fusión Franco-Peruana de Montaña',
+            price: '$$',
+            description: 'Trucha en salsa de maracuyá y pisco sour tradicional justo al pie de Machu Picchu.'
+          }
+        ],
+        traditions: {
+          festivals: 'Inti Raymi (Fiesta del Sol - 24 de Junio) y Qoyllur Rit’i',
+          customs: 'Sincretismo vivo entre la cosmovisión Quechua (culto a la Pachamama y los Apus) y la herencia colonial española.',
+          musicAndDress: 'Ponchos tejidos en telar de cintura con tintes naturales, chullos andinos y música de charangos y quenas.',
+          etiquette: 'Toma mate de hoja de coca el primer día para aclimatarte a los 3.399 m de altitud de Cusco.'
+        }
+      },
+      {
+        id: 'cdmx-oaxaca',
+        name: 'Ciudad de México y Oaxaca',
+        country: 'México',
+        continent: 'América',
+        isEcuador: false,
+        lat: 17.0732,
+        lng: -96.7266,
+        rating: 4.9,
+        bestTime: 'Octubre a Mayo (Especialmente Día de Muertos)',
+        tagline: 'Templos aztecas, pirámides zapotecas, mercados vibrantes y la capital mundial del mole y el mezcal.',
+        image: 'https://images.unsplash.com/photo-1518105779142-d975f22f1b0a?auto=format&fit=crop&w=1000&q=80',
+        fallbackColor: 'from-rose-700 to-amber-900',
+        highlights: [
+          'Centro Histórico de CDMX, Museo Frida Kahlo y Teotihuacán',
+          'Zona Arqueológica de Monte Albán y Hierve el Agua (Oaxaca)',
+          'Templo de Santo Domingo y mercados tradicionales oaxaqueños',
+          'Palenques artesanales de mezcal en Santiago Matatlán'
+        ],
+        restaurants: [
+          {
+            name: 'El Califa de León / Taquerías de CDMX',
+            specialty: 'Tacos al Pastor y Gaonera',
+            price: '$',
+            description: 'Tortillas de maíz nixtamalizado recién hechas con carne marinada en achiote, piña asada, cilantro y salsas tatemadas.'
+          },
+          {
+            name: 'Mercado 20 de Noviembre (Oaxaca)',
+            specialty: 'Pasillo de Humo (Tasajo, Cecina y Tlayudas)',
+            price: '$',
+            description: 'Eliges tus cortes de carne fresca, los asan al carbón al momento y los acompañas con tlayudas, quesillo y guacamole.'
+          },
+          {
+            name: 'Casa Oaxaca El Restaurante',
+            specialty: 'Los Siete Moles Oaxaqueños',
+            price: '$$$',
+            description: 'Degustación de mole negro, coloradito y amarillo preparados en metate con ingredientes ancestrales.'
+          }
+        ],
+        traditions: {
+          festivals: 'Día de Muertos (1 y 2 de Noviembre) y La Guelaguetza (Julio)',
+          customs: 'Altares monumentales con flores de cempasúchil, comparsas callejeras y el espíritu comunitario de compartir ("Guelaguetza").',
+          musicAndDress: 'Huipiles bordados a mano del Istmo de Tehuantepec, alebrijes de madera de copal y música de marimba y mariachi.',
+          etiquette: 'Pregunta siempre qué tanto pica una salsa ("¿pica mucho?") antes de servirla en abundancia.'
+        }
+      },
+      {
+        id: 'roma-toscana',
+        name: 'Roma y la Toscana (Florencia)',
+        country: 'Italia',
+        continent: 'Europa',
+        isEcuador: false,
+        lat: 41.9028,
+        lng: 12.4964,
+        rating: 4.9,
+        bestTime: 'Abril a Junio y Septiembre a Octubre',
+        tagline: 'La Ciudad Eterna del Imperio Romano y las colinas renacentistas de cipreses y viñedos.',
+        image: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=1000&q=80',
+        fallbackColor: 'from-amber-800 to-stone-900',
+        highlights: [
+          'Coliseo Romano, Foro Imperial y Museos Vaticanos',
+          'Fontana di Trevi y barrio bohemio de Trastevere',
+          'Catedral de Santa María del Fiore (Duomo) en Florencia',
+          'Colinas del Val d’Orcia y viñedos de Chianti'
+        ],
+        restaurants: [
+          {
+            name: 'Trattoria Da Enzo al 29 (Trastevere, Roma)',
+            specialty: 'Pasta alla Carbonara y Cacio e Pepe',
+            price: '$$',
+            description: 'Auténtica pasta romana con guanciale crocante, queso Pecorino Romano DOP y pimienta negra recién molida.'
+          },
+          {
+            name: 'All’Antico Vinaio (Florencia)',
+            specialty: 'Schiacciata Toscana Artesanal',
+            price: '$',
+            description: 'Pan plano toscano recién horneado relleno de finocchiona, crema de pecorino y berenjenas.'
+          },
+          {
+            name: 'Osteria del Borgo (Montalcino)',
+            specialty: 'Bistecca alla Fiorentina',
+            price: '$$$',
+            description: 'Corte grueso de ternera Chianina asado a la brasa acompañado de papas al romero.'
+          }
+        ],
+        traditions: {
+          festivals: 'Palio de Siena (Julio y Agosto) y Ferragosto',
+          customs: 'El ritual sagrado de la "passeggiata" al atardecer y el aperitivo italiano antes de la cena.',
+          musicAndDress: 'Moda artesanal italiana, ópera lírica y cerámica pintada a mano de Deruta.',
+          etiquette: 'Nunca pidas cappuccino después de las 11:00 a.m. (en Italia se toma solo en el desayuno; después se pide espresso).'
+        }
+      },
+      {
+        id: 'paris',
+        name: 'París y Valle del Loira',
+        country: 'Francia',
+        continent: 'Europa',
+        isEcuador: false,
+        lat: 48.8566,
+        lng: 2.3522,
+        rating: 4.8,
+        bestTime: 'Mayo a Septiembre (Primavera y verano luminoso)',
+        tagline: 'La Ciudad de la Luz: arte universal, bulevares históricos, alta pastelería y castillos de cuento.',
+        image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1000&q=80',
+        fallbackColor: 'from-slate-700 to-blue-950',
+        highlights: [
+          'Torre Eiffel y crucero al atardecer por el Río Sena',
+          'Museo del Louvre y Museo de Orsay',
+          'Colina de Montmartre y Basílica del Sagrado Corazón',
+          'Palacio de Versalles y Castillos del Loira'
+        ],
+        restaurants: [
+          {
+            name: 'Bouillon Chartier (Grands Boulevards)',
+            specialty: 'Cocina Tradicional Francesa Histórica',
+            price: '$$',
+            description: 'Comedor Belle Époque de 1896 famoso por su confit de pato, sopa de cebolla gratinada y mousse de chocolate.'
+          },
+          {
+            name: 'Boulangerie Du Pain et des Idées',
+            specialty: 'Croissant de Mantequilla y Escargot Pistache',
+            price: '$',
+            description: 'Hojaldre francés fermentado lentamente con mantequilla DOP de Charentes-Poitou.'
+          },
+          {
+            name: 'Le Comptoir du Relais (Saint-Germain)',
+            specialty: 'Bistrot Contemporáneo',
+            price: '$$$',
+            description: 'Clásicos de bistró parisino con ingredientes de temporada de pequeños productores franceses.'
+          }
+        ],
+        traditions: {
+          festivals: 'Día de la Bastilla (14 de Julio) y Fête de la Musique (21 de Junio)',
+          customs: 'La cultura de los cafés con mesas orientadas hacia la acera para observar la vida urbana y conversar.',
+          musicAndDress: 'Chanson francesa, alta costura y el arte del "savoir-vivre" gastronómico.',
+          etiquette: 'Di siempre "Bonjour" al entrar a cualquier tienda o café antes de hacer una pregunta.'
+        }
+      },
+      {
+        id: 'kioto-tokio',
+        name: 'Kioto y Tokio',
+        country: 'Japón',
+        continent: 'Asia',
+        isEcuador: false,
+        lat: 35.0116,
+        lng: 135.7681,
+        rating: 5.0,
+        bestTime: 'Marzo-Abril (Cerezos Sakura) y Octubre-Noviembre (Otoño)',
+        tagline: 'Donde los templos milenarios y geishas de Kioto se encuentran con el futurismo luminoso de Tokio.',
+        image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1000&q=80',
+        fallbackColor: 'from-rose-800 to-slate-900',
+        highlights: [
+          'Santuario Fushimi Inari y Bosque de Bambú de Arashiyama (Kioto)',
+          'Barrio histórico de Gion y Pabellón Dorado Kinkaku-ji',
+          'Cruce de Shibuya, Templo Senso-ji y Akihabara (Tokio)',
+          'Vistas del Monte Fuji desde el tren bala Shinkansen'
+        ],
+        restaurants: [
+          {
+            name: 'Mercado Nishiki (La Cocina de Kioto)',
+            specialty: 'Matcha, Yuba y Brochetas Tradicionales',
+            price: '$',
+            description: 'Callejón cubierto con más de 100 puestos de dulces de té verde matcha, pulpo relleno y tofu artesanal.'
+          },
+          {
+            name: 'Ichiran / Ramen Street (Estación de Tokio)',
+            specialty: 'Ramen Tonkotsu Artesanal',
+            price: '$$',
+            description: 'Caldo cremoso cocido por 18 horas con fideos hechos a mano, cerdo chashu y huevo marinado.'
+          },
+          {
+            name: 'Kikunoi Roan (Kioto)',
+            specialty: 'Alta Cocina Kaiseki',
+            price: '$$$',
+            description: 'Banquete ceremonial japonés de varios tiempos que celebra la estética de cada estación del año.'
+          }
+        ],
+        traditions: {
+          festivals: 'Gion Matsuri (Julio en Kioto) y Hanami (Contemplación de los cerezos)',
+          customs: 'La Ceremonia del Té (Chanoyu), el respeto profundo por el silencio en espacios públicos y la puntualidad absoluta.',
+          musicAndDress: 'Kimonos de seda de Nishijin, teatro Kabuki y tambores Taiko.',
+          etiquette: 'No dejes propina (se considera descortés), quítate los zapatos al entrar en tatamis y no comas mientras caminas por la calle.'
+        }
+      },
+      {
+        id: 'bangkok-chiang-mai',
+        name: 'Bangkok y Chiang Mai',
+        country: 'Tailandia',
+        continent: 'Asia',
+        isEcuador: false,
+        lat: 18.7883,
+        lng: 98.9853,
+        rating: 4.8,
+        bestTime: 'Noviembre a Febrero (Clima fresco y seco)',
+        tagline: 'Templos dorados resplandecientes, mercados flotantes y santuarios éticos en las montañas del norte.',
+        image: 'https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=1000&q=80',
+        fallbackColor: 'from-amber-600 to-teal-900',
+        highlights: [
+          'Gran Palacio y Templo Wat Arun en Bangkok',
+          'Mercados flotantes de Damnoen Saduak y tren sobre la vía',
+          'Templo Wat Phra That Doi Suthep en Chiang Mai',
+          'Santuarios éticos de elefantes en la selva del norte'
+        ],
+        restaurants: [
+          {
+            name: 'Thipsamai (Bangkok)',
+            specialty: 'Pad Thai Original Envuelto en Huevo',
+            price: '$',
+            description: 'Fideos de arroz salteados al wok con tamarindo, camarones frescos, cacahuate tostado y lima.'
+          },
+          {
+            name: 'Khao Soi Khun Yai (Chiang Mai)',
+            specialty: 'Khao Soi del Norte de Tailandia',
+            price: '$',
+            description: 'Sopa cremosa de curry con leche de coco, fideos de huevo suaves y fideos crujientes encima.'
+          },
+          {
+            name: 'Baan Khanitha (Bangkok)',
+            specialty: 'Tom Yum Goong y Mango Sticky Rice',
+            price: '$$',
+            description: 'Sopa aromática de hierba limón y galanga, seguida de arroz glutinoso dulce con mango maduro.'
+          }
+        ],
+        traditions: {
+          festivals: 'Yi Peng (Festival de las Linternas Flotantes - Noviembre) y Songkran (Año Nuevo del Agua - Abril)',
+          customs: 'El saludo tradicional "Wai" (juntar las palmas frente al pecho con una ligera reverencia) y la hospitalidad de la Tierra de las Sonrisas.',
+          musicAndDress: 'Seda tailandesa, danzas clásicas Khon y masaje tradicional tailandés.',
+          etiquette: 'Cubre hombros y rodillas al entrar a los templos budistas y nunca señales con los pies hacia una imagen de Buda.'
+        }
+      },
+      {
+        id: 'estambul-capadocia',
+        name: 'Estambul y Capadocia',
+        country: 'Turquía',
+        continent: 'Asia',
+        isEcuador: false,
+        lat: 38.6431,
+        lng: 34.8289,
+        rating: 4.9,
+        bestTime: 'Abril a Junio y Septiembre a Octubre',
+        tagline: 'El puente entre Europa y Asia: mezquitas imperiales, bazares de especias y globos aerostáticos al amanecer.',
+        image: 'https://images.unsplash.com/photo-1641128324972-af3212f0f6bd?auto=format&fit=crop&w=1000&q=80',
+        fallbackColor: 'from-orange-700 to-indigo-950',
+        highlights: [
+          'Santa Sofía, Mezquita Azul y Palacio Topkapi en Estambul',
+          'Gran Bazar y Bazar de las Especias junto al Bósforo',
+          'Vuelo en globo aerostático sobre las Chimeneas de Hadas (Göreme)',
+          'Ciudades subterráneas milenarias de Kaymakli'
+        ],
+        restaurants: [
+          {
+            name: 'Karaköy Lokantası (Estambul)',
+            specialty: 'Mezes Turcos y Cordero a Fuego Lento',
+            price: '$$',
+            description: 'Selección de entradas mediterráneas y otomanas con berenjena ahumada, hojas de parra y pescados del Bósforo.'
+          },
+          {
+            name: 'Dibek Traditional Cook (Göreme, Capadocia)',
+            specialty: 'Testi Kebab en Vasija de Barro',
+            price: '$$',
+            description: 'Estofado de carne y verduras cocinado dentro de una jarra de arcilla sellada que se rompe frente a tu mesa.'
+          },
+          {
+            name: 'Hafız Mustafa 1864 (Estambul)',
+            specialty: 'Baklava de Pistacho y Té Turco (Çay)',
+            price: '$',
+            description: 'Capas crujientes de masa filo con pistachos de Gaziantep y delicias turcas (lokum).'
+          }
+        ],
+        traditions: {
+          festivals: 'Festival de los Derviches Giróvagos (Diciembre en Konya) y Festival del Tulipán',
+          customs: 'La hospitalidad del té turco servido en vasos con forma de tulipán y los baños turcos tradicionales (Hammam).',
+          musicAndDress: 'Cerámica de Iznik, alfombras tejidas a mano y la danza mística sufí de los derviches.',
+          etiquette: 'El regateo amistoso es parte de la experiencia cultural en el Gran Bazar.'
+        }
+      },
+      {
+        id: 'marrakech-sahara',
+        name: 'Marrakech y Desierto del Sahara',
+        country: 'Marruecos',
+        continent: 'África',
+        isEcuador: false,
+        lat: 31.6295,
+        lng: -7.9811,
+        rating: 4.8,
+        bestTime: 'Marzo a Mayo y Septiembre a Noviembre',
+        tagline: 'Zocos laberínticos, palacios de mosaicos zellige y noches bajo las estrellas en las dunas de Merzouga.',
+        image: 'https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=1000&q=80',
+        fallbackColor: 'from-amber-700 to-rose-950',
+        highlights: [
+          'Plaza Jemaa el-Fna y zocos artesanales de Marrakech',
+          'Jardín Majorelle y Palacio de la Bahía',
+          'Kasbah de Ait Ben Haddou (Ruta de las Mil Kasbahs)',
+          'Campamento bereber y paseo en camello en las dunas de Erg Chebbi'
+        ],
+        restaurants: [
+          {
+            name: 'Nomad (Medina de Marrakech)',
+            specialty: 'Cocina Marroquí Moderna en Terraza',
+            price: '$$',
+            description: 'Tajine de cordero con ciruelas y almendras tostadas, cuscús de siete verduras y vistas a los tejados de la medina.'
+          },
+          {
+            name: 'Café Clock (Marrakech / Fez)',
+            specialty: 'Pastilla Tradicional y Té a la Menta',
+            price: '$$',
+            description: 'Hojaldre dulce y salado relleno de pollo especiado, almendras y canela.'
+          },
+          {
+            name: 'Puestos Nocturnos de Jemaa el-Fna',
+            specialty: 'Tanjia Marrakchia y Jugo de Naranja Fresco',
+            price: '$',
+            description: 'Carne cocida durante horas en las brasas del hammam dentro de una ánfora de barro.'
+          }
+        ],
+        traditions: {
+          festivals: 'Festival Nacional de las Artes Populares y Moussem de las Rosas',
+          customs: 'El ritual de verter el té verde con hierbabuena desde gran altura para crear espuma ("el whisky bereber").',
+          musicAndDress: 'Chilabas tradicionales, música Gnawa, faroles de latón calado y marroquinería de cuero.',
+          etiquette: 'Pide permiso antes de fotografiar a artesanos o artistas callejeros en la plaza.'
+        }
+      },
+      {
+        id: 'queenstown',
+        name: 'Queenstown y Fiordos (Milford Sound)',
+        country: 'Nueva Zelanda',
+        continent: 'Oceanía',
+        isEcuador: false,
+        lat: -45.0312,
+        lng: 168.6626,
+        rating: 4.9,
+        bestTime: 'Diciembre a Marzo (Verano austral) o Junio-Agosto (Esquí)',
+        tagline: 'La capital mundial de la aventura entre los Alpes del Sur, lagos cristalinos y fiordos majestuosos.',
+        image: 'https://images.unsplash.com/photo-1507699622108-4be3abd695ad?auto=format&fit=crop&w=1000&q=80',
+        fallbackColor: 'from-teal-800 to-slate-900',
+        highlights: [
+          'Crucero por el fiordo Milford Sound y cascadas Stirling',
+          'Teleférico Skyline y vistas del Lago Wakatipu',
+          'Pueblo histórico minero de Arrowtown',
+          'Puente Kawarau (cuna del puenting/bungee jumping)'
+        ],
+        restaurants: [
+          {
+            name: 'Fergburger (Queenstown)',
+            specialty: 'Hamburguesa Gourmet de Cordero Neozelandés',
+            price: '$',
+            description: 'Icónica panadería y hamburguesería famosa mundialmente por su carne de cordero de Southland y pan recién horneado.'
+          },
+          {
+            name: 'Rata Dining',
+            specialty: 'Gastronomía Contemporánea de la Isla Sur',
+            price: '$$$',
+            description: 'Venado de los Alpes del Sur, mariscos de Fiordland y vinos Pinot Noir de Central Otago.'
+          }
+        ],
+        traditions: {
+          festivals: 'Matariki (Año Nuevo Maorí) y Festival de Invierno de Queenstown',
+          customs: 'La filosofía maorí de "Kaitiakitanga" (custodia y respeto sagrado por la tierra y los ríos).',
+          musicAndDress: 'Tallados en jade verde (Pounamu), el saludo tradicional Hongi y la danza ceremonial Haka.',
+          etiquette: 'Respeta estrictamente las normas de conservación: no dejes ningún rastro en parques nacionales.'
+        }
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. ESTADO GLOBAL DE LA APLICACIÓN
+    // -------------------------------------------------------------------------
+    const state = {
+      selectedOriginId: 'machala',
+      customGpsOrigin: null,
+      selectedContinent: 'Todos',
+      searchQuery: '',
+      sortBy: 'featured',
+      favorites: ['zaruma-puyango', 'cusco-machu-picchu'],
+      activeModalDestId: null,
+      activeModalTab: 'ruta'
+    };
+
+    // -------------------------------------------------------------------------
+    // 4. CÁLCULOS GEOGRÁFICOS (HAVERSINE + RUTAS CARRETERA / VUELO)
+    // -------------------------------------------------------------------------
+    function getCurrentOrigin() {
+      if (state.selectedOriginId === 'gps' && state.customGpsOrigin) {
+        return state.customGpsOrigin;
+      }
+      return ORIGIN_CITIES.find(c => c.id === state.selectedOriginId) || ORIGIN_CITIES[0];
+    }
+
+    function calculateHaversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371; // Radio medio de la Tierra en km
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLon = ((lon2 - lon1) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((lat1 * Math.PI) / 180) *
+          Math.cos((lat2 * Math.PI) / 180) *
+          Math.sin(dLon / 2) *
+          Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function computeRouteDetails(origin, dest) {
+      const straightKm = calculateHaversineKm(origin.lat, origin.lng, dest.lat, dest.lng);
+
+      // Caso A: Origen y destino dentro de Ecuador continental (carretera)
+      if (origin.country === 'Ecuador' && dest.isEcuador && dest.id !== 'galapagos') {
+        // Casos exactos desde Machala para máxima precisión
+        if (origin.id === 'machala' && dest.id === 'zaruma-puyango') {
+          return {
+            distanceKm: 92,
+            totalMinutes: 105,
+            durationText: '1 h 45 min',
+            modeLabel: 'En auto / bus',
+            isFlight: false,
+            summary: 'Carretera asfaltada de montaña vía Santa Rosa – Piñas – Portovelo – Zaruma.',
+            stops: dest.roadStopsEcuador
+          };
+        }
+        if (origin.id === 'machala' && dest.id === 'cuenca-cajas') {
+          return {
+            distanceKm: 192,
+            totalMinutes: 195,
+            durationText: '3 h 15 min',
+            modeLabel: 'En auto / bus',
+            isFlight: false,
+            summary: 'Ascenso panorámico desde la costa hasta los Andes vía Pasaje – Girón – Cuenca.',
+            stops: dest.roadStopsEcuador
+          };
+        }
+
+        const roadKm = Math.max(20, Math.round(straightKm * 1.38));
+        const mins = Math.round((roadKm / 58) * 60);
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return {
+          distanceKm: roadKm,
+          totalMinutes: mins,
+          durationText: h > 0 ? `${h} h ${m} min` : `${m} min`,
+          modeLabel: 'En auto / bus',
+          isFlight: false,
+          summary: `Ruta terrestre por la red vial estatal de Ecuador conectando ${origin.name} con ${dest.name}.`,
+          stops: dest.roadStopsEcuador || [
+            {
+              place: `Parador intermedio rumbo a ${dest.name.split(' ')[0]}`,
+              timing: `A mitad de camino (~${Math.round(roadKm / 2)} km)`,
+              spot: 'Paradores gastronómicos tradicionales en la vía',
+              dish: 'Bolón de verde con queso, fritada con mote o café pasado ecuatoriano.',
+              tip: 'Aprovecha para descansar y disfrutar de la gastronomía local de carretera.'
+            }
+          ]
+        };
+      }
+
+      // Caso B: Viaje hacia Galápagos desde Ecuador continental
+      if (origin.country === 'Ecuador' && dest.id === 'galapagos') {
+        const isAirportCity = origin.id === 'guayaquil' || origin.id === 'quito';
+        const extraGroundMins = isAirportCity ? 0 : 160; // ~2h40m desde Machala a GYE
+        const totalMins = 110 + extraGroundMins;
+        const h = Math.floor(totalMins / 60);
+        const m = totalMins % 60;
+        return {
+          distanceKm: Math.round(straightKm),
+          totalMinutes: totalMins,
+          durationText: `${h} h ${m} min`,
+          modeLabel: 'En avión + traslado',
+          isFlight: true,
+          summary: isAirportCity
+            ? `Vuelo comercial directo desde ${origin.hub} hasta Baltra (GPS) + cruce del Canal de Itabaca.`
+            : `Traslado terrestre desde ${origin.name} al Aeropuerto de Guayaquil (2h 40m) + vuelo directo de 1h 50m a Galápagos.`,
+          stops: dest.roadStopsEcuador
+        };
+      }
+
+      // Caso C: Viajes Internacionales o de Larga Distancia (Vuelo + Escalas + Traslado)
+      const airKm = Math.round(straightKm * 1.08);
+      // Velocidad crucero promedio 820 km/h + tiempo de conexión/escalas/traslado local
+      let flightHours = airKm / 820;
+      let layoverHours = 1.5; // Traslado aeropuerto local
+      let connectionHub = 'Vuelo directo o conexión rápida';
+
+      if (airKm > 2500 && airKm <= 7500) {
+        layoverHours = 3.0;
+        connectionHub = origin.continent === 'América'
+          ? 'Escala recomendada en Panamá (PTY), Bogotá (BOG) o Lima (LIM)'
+          : 'Escala en hub internacional principal';
+      } else if (airKm > 7500) {
+        layoverHours = 4.5;
+        connectionHub = 'Conexión intercontinental en Madrid (MAD), Ámsterdam (AMS), Miami (MIA) o Doha (DOH)';
+      }
+
+      const totalMinutes = Math.round((flightHours + layoverHours) * 60);
+      const totalH = Math.floor(totalMinutes / 60);
+      const totalM = totalMinutes % 60;
+
+      // Generar paradas gastronómicas en aeropuerto de salida / escala / llegada
+      const intlStops = [
+        {
+          place: `Salida desde ${origin.hub}`,
+          timing: 'Inicio de travesía internacional',
+          spot: 'Cafeterías y salas gastronómicas del aeropuerto de origen',
+          dish: origin.country === 'Ecuador'
+            ? 'Desayuno ecuatoriano ligero (tigrillo o bolón con café de altura) antes de abordar.'
+            : `Especialidades locales de ${origin.name.split(',')[0]} antes del embarque.`,
+          tip: 'Llega con 3 horas de anticipación para migración y controles internacionales.'
+        },
+        {
+          place: airKm > 2500 ? connectionHub : `Llegada y traslado hacia ${dest.name.split(' ')[0]}`,
+          timing: airKm > 2500 ? 'Escala intermedia en ruta' : 'Tramo final al destino',
+          spot: airKm > 2500 ? 'Zona gastronómica de la terminal de conexión' : `Paradores de acceso en ${dest.country}`,
+          dish: airKm > 2500
+            ? 'Hidratación, café de especialidad y bocado ligero durante la escala.'
+            : `Primer contacto culinario: ${dest.restaurants[0]?.specialty || 'plato típico local'}.`,
+          tip: 'Ajusta tu reloj a la zona horaria de destino durante el vuelo para evitar el jet lag.'
+        }
+      ];
+
+      return {
+        distanceKm: airKm,
+        totalMinutes,
+        durationText: `${totalH} h ${totalM} min`,
+        modeLabel: 'En avión + traslado',
+        isFlight: true,
+        summary: `Vuelo internacional desde ${origin.hub} hacia ${dest.country} (${airKm.toLocaleString('es-ES')} km) incluyendo conexiones y traslado local.`,
+        stops: intlStops
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. UTILIDADES DE INTERFAZ (TOASTS E ICONOS)
+    // -------------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass =
+        type === 'success'
+          ? 'bg-emeraldworld-700 text-white'
+          : type === 'warning'
+          ? 'bg-terracotta-600 text-white'
+          : 'bg-ocean-900 text-white';
+
+      toast.className = `${bgClass} pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 animate-modal max-w-sm`;
+      toast.innerHTML = `
+        <i data-lucide="${type === 'success' ? 'check-circle-2' : 'info'}" class="w-4 h-4 shrink-0"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3400);
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. RENDERIZADO DE SELECTORES, FILTROS Y TARJETAS DE DESTINOS
+    // -------------------------------------------------------------------------
+    function renderOriginSelect() {
+      const select = document.getElementById('origin-select');
+      const options = [...ORIGIN_CITIES];
+      if (state.customGpsOrigin) {
+        options.unshift(state.customGpsOrigin);
+      }
+
+      select.innerHTML = options
+        .map(
+          (city) =>
+            `<option value="${city.id}" ${
+              city.id === state.selectedOriginId ? 'selected' : ''
+            }>${city.name}</option>`
+        )
+        .join('');
+
+      const current = getCurrentOrigin();
+      document.getElementById('hero-origin-badge').textContent =
+        `Calculando rutas y tiempos reales desde ${current.name}`;
+      document.getElementById('ai-origin-label').textContent = current.name;
+    }
+
+    function renderContinentFilters() {
+      const filters = ['Todos', 'Ecuador', 'América', 'Europa', 'Asia', 'África', 'Oceanía'];
+      const container = document.getElementById('continent-filters');
+
+      container.innerHTML = filters
+        .map((filter) => {
+          const isActive = state.selectedContinent === filter;
+          return `
+            <button
+              type="button"
+              data-continent="${filter}"
+              class="continent-btn px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition cursor-pointer ${
+                isActive
+                  ? 'bg-ocean-900 text-white shadow-md shadow-ocean-900/20'
+                  : 'bg-white text-slate-600 border border-stone-200 hover:bg-stone-100'
+              }"
+            >
+              ${filter === 'Ecuador' ? '🇪🇨 Ecuador' : filter}
+            </button>
+          `;
+        })
+        .join('');
+
+      document.querySelectorAll('.continent-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedContinent = btn.dataset.continent;
+          renderContinentFilters();
+          renderDestinationsGrid();
+        });
+      });
+    }
+
+    function getFilteredAndEnrichedDestinations() {
+      const origin = getCurrentOrigin();
+      const q = state.searchQuery.toLowerCase().trim();
+
+      const filtered = DESTINATIONS.filter((dest) => {
+        const matchesContinent =
+          state.selectedContinent === 'Todos' ||
+          (state.selectedContinent === 'Ecuador' && dest.isEcuador) ||
+          dest.continent === state.selectedContinent;
+
+        const matchesSearch =
+          !q ||
+          dest.name.toLowerCase().includes(q) ||
+          dest.country.toLowerCase().includes(q) ||
+          dest.continent.toLowerCase().includes(q) ||
+          dest.tagline.toLowerCase().includes(q) ||
+          dest.restaurants.some(
+            (r) =>
+              r.name.toLowerCase().includes(q) ||
+              r.specialty.toLowerCase().includes(q)
+          ) ||
+          dest.traditions.festivals.toLowerCase().includes(q);
+
+        return matchesContinent && matchesSearch;
+      }).map((dest) => ({
+        ...dest,
+        route: computeRouteDetails(origin, dest)
+      }));
+
+      if (state.sortBy === 'nearest') {
+        filtered.sort((a, b) => a.route.totalMinutes - b.route.totalMinutes);
+      } else if (state.sortBy === 'farthest') {
+        filtered.sort((a, b) => b.route.totalMinutes - a.route.totalMinutes);
+      }
+
+      return filtered;
+    }
+
+    function renderDestinationsGrid() {
+      const grid = document.getElementById('destinations-grid');
+      const emptyState = document.getElementById('empty-state');
+      const counter = document.getElementById('results-counter');
+      const origin = getCurrentOrigin();
+
+      const list = getFilteredAndEnrichedDestinations();
+      counter.textContent = `Mostrando ${list.length} ${list.length === 1 ? 'destino' : 'destinos'} desde ${origin.name.split(',')[0]}`;
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = list
+        .map((dest) => {
+          const isFav = state.favorites.includes(dest.id);
+          const firstStop = dest.route.stops[0];
+          const topDish = dest.restaurants[0];
+
+          return `
+            <article
+              data-dest-id="${dest.id}"
+              class="dest-card group bg-white rounded-[1.75rem] border border-stone-200/90 overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col cursor-pointer"
+            >
+              <!-- Imagen de cabecera con fallback elegante -->
+              <div class="relative h-52 bg-gradient-to-br ${dest.fallbackColor} overflow-hidden">
+                <img
+                  src="${dest.image}"
+                  alt="${dest.name}"
+                  loading="lazy"
+                  onerror="this.style.display='none'"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-ocean-900/90 via-ocean-900/25 to-transparent"></div>
+
+                <!-- Etiquetas superiores -->
+                <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                  <span class="px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-ocean-900 text-xs font-extrabold shadow-sm">
+                    ${dest.country} • ${dest.continent}
+                  </span>
+
+                  <button
+                    type="button"
+                    data-fav-id="${dest.id}"
+                    class="fav-btn w-9 h-9 rounded-full bg-black/35 hover:bg-black/60 backdrop-blur-md text-white flex items-center justify-center transition cursor-pointer"
+                    aria-label="Guardar en favoritos"
+                  >
+                    <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : ''}"></i>
+                  </button>
+                </div>
+
+                <!-- Etiqueta flotante de Tiempo, Distancia y Modo de Viaje -->
+                <div class="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 bg-ocean-900/85 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-2.5 text-white">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl ${dest.route.isFlight ? 'bg-sky-500/25 text-sky-300' : 'bg-emeraldworld-600/35 text-emerald-300'} flex items-center justify-center shrink-0">
+                      <i data-lucide="${dest.route.isFlight ? 'plane' : 'car'}" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-[10px] font-bold uppercase tracking-wider text-slate-300 truncate">
+                        ${dest.route.modeLabel}
+                      </p>
+                      <p class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">
+                        ${dest.route.durationText} <span class="text-white/80 font-medium">(${dest.route.distanceKm.toLocaleString('es-ES')} km)</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-1 bg-white/10 px-2 py-1 rounded-lg text-xs font-extrabold text-amber-300 shrink-0">
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+                    <span>${dest.rating.toFixed(1)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Contenido de la tarjeta -->
+              <div class="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 class="font-serif text-xl font-extrabold text-ocean-900 group-hover:text-terracotta-600 transition-colors mb-1.5 leading-snug">
+                    ${dest.name}
+                  </h3>
+                  <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 mb-4">
+                    ${dest.tagline}
+                  </p>
+
+                  <!-- Resumen rápido: Parada en ruta + Plato típico -->
+                  <div class="space-y-2.5 mb-5">
+                    ${
+                      firstStop
+                        ? `
+                      <div class="p-3 rounded-2xl bg-terracotta-100/60 border border-terracotta-600/15">
+                        <p class="text-[11px] font-extrabold text-terracotta-600 flex items-center gap-1.5 mb-0.5">
+                          <i data-lucide="coffee" class="w-3.5 h-3.5 shrink-0"></i>
+                          <span class="truncate">Parada: ${firstStop.place}</span>
+                        </p>
+                        <p class="text-xs text-slate-700 line-clamp-1">
+                          Pedir: <strong>${firstStop.dish}</strong>
+                        </p>
+                      </div>
+                    `
+                        : ''
+                    }
+
+                    ${
+                      topDish
+                        ? `
+                      <div class="p-3 rounded-2xl bg-emeraldworld-100/60 border border-emeraldworld-700/15">
+                        <p class="text-[11px] font-extrabold text-emeraldworld-700 flex items-center gap-1.5 mb-0.5">
+                          <i data-lucide="utensils" class="w-3.5 h-3.5 shrink-0"></i>
+                          <span class="truncate">Imperdible: ${topDish.specialty}</span>
+                        </p>
+                        <p class="text-xs text-slate-700 line-clamp-1">
+                          ${topDish.name}
+                        </p>
+                      </div>
+                    `
+                        : ''
+                    }
+                  </div>
+                </div>
+
+                <!-- Pie de tarjeta con accesos directos a pestañas -->
+                <div class="pt-3.5 border-t border-stone-100 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-open-dest="${dest.id}"
+                      data-open-tab="comida"
+                      class="quick-tab-btn px-2.5 py-1.5 rounded-xl bg-stone-100 hover:bg-terracotta-100 text-slate-700 hover:text-terracotta-600 text-[11px] font-bold transition cursor-pointer"
+                    >
+                      Platos
+                    </button>
+                    <button
+                      type="button"
+                      data-open-dest="${dest.id}"
+                      data-open-tab="cultura"
+                      class="quick-tab-btn px-2.5 py-1.5 rounded-xl bg-stone-100 hover:bg-ocean-900 hover:text-white text-slate-700 text-[11px] font-bold transition cursor-pointer"
+                    >
+                      Tradiciones
+                    </button>
+                  </div>
+
+                  <span class="inline-flex items-center gap-1 text-xs font-extrabold text-ocean-900 group-hover:text-terracotta-600 transition-colors">
+                    <span>Explorar ruta</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </span>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      lucide.createIcons();
+      attachCardEvents();
+    }
+
+    function attachCardEvents() {
+      document.querySelectorAll('.dest-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          openDestinationModal(card.dataset.destId, 'ruta');
+        });
+      });
+
+      document.querySelectorAll('.fav-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFavorite(btn.dataset.favId);
+        });
+      });
+
+      document.querySelectorAll('.quick-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openDestinationModal(btn.dataset.openDest, btn.dataset.openTab);
+        });
+      });
+    }
+
+    function toggleFavorite(destId) {
+      const idx = state.favorites.indexOf(destId);
+      if (idx > -1) {
+        state.favorites.splice(idx, 1);
+        showToast('Destino eliminado de favoritos');
+      } else {
+        state.favorites.push(destId);
+        showToast('¡Destino guardado en tus favoritos!', 'success');
+      }
+      renderDestinationsGrid();
+      if (state.activeModalDestId === destId) {
+        updateModalFavoriteButton(destId);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. MODAL DETALLADO DE DESTINO (3 PESTAÑAS)
+    // -------------------------------------------------------------------------
+    function openDestinationModal(destId, tab = 'ruta') {
+      const dest = DESTINATIONS.find((d) => d.id === destId);
+      if (!dest) return;
+
+      state.activeModalDestId = destId;
+      state.activeModalTab = tab;
+
+      const origin = getCurrentOrigin();
+      const route = computeRouteDetails(origin, dest);
+
+      document.getElementById('modal-image').src = dest.image;
+      document.getElementById('modal-image').alt = dest.name;
+      document.getElementById('modal-badge-region').textContent = `${dest.continent} • ${dest.country}`;
+      document.getElementById('modal-badge-season').textContent = `Mejor época: ${dest.bestTime}`;
+      document.getElementById('modal-title').textContent = dest.name;
+
+      document.getElementById('modal-origin-name').textContent = origin.name;
+      document.getElementById('modal-duration-distance').textContent = `${route.durationText} • ${route.distanceKm.toLocaleString('es-ES')} km`;
+      document.getElementById('modal-transport-mode').textContent = route.modeLabel;
+
+      updateModalFavoriteButton(destId);
+      renderModalTabContent(dest, route);
+
+      const modal = document.getElementById('destination-modal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function updateModalFavoriteButton(destId) {
+      const btn = document.getElementById('modal-fav-btn');
+      const isFav = state.favorites.includes(destId);
+      btn.className = `inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-bold transition cursor-pointer ${
+        isFav
+          ? 'bg-rose-50 border-rose-200 text-rose-700'
+          : 'bg-white border-stone-300 hover:bg-stone-100 text-slate-700'
+      }`;
+      btn.innerHTML = `
+        <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-rose-600 text-rose-600' : ''}"></i>
+        <span>${isFav ? 'Guardado en favoritos' : 'Guardar en favoritos'}</span>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderModalTabContent(dest, route) {
+      // Actualizar estilos de pestañas
+      document.querySelectorAll('.modal-tab-btn').forEach((btn) => {
+        const isCurrent = btn.dataset.tab === state.activeModalTab;
+        btn.className = `modal-tab-btn flex items-center gap-2 px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap transition cursor-pointer border-b-2 ${
+          isCurrent
+            ? 'font-extrabold border-terracotta-600 text-terracotta-600'
+            : 'font-bold border-transparent text-slate-500 hover:text-ocean-900'
+        }`;
+      });
+
+      const container = document.getElementById('modal-body-content');
+      const origin = getCurrentOrigin();
+
+      if (state.activeModalTab === 'ruta') {
+        container.innerHTML = `
+          <div class="p-4 sm:p-5 rounded-2xl bg-cream border border-stone-200">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+              Desglose del Trayecto Recomendado
+            </h4>
+            <p class="text-sm sm:text-base font-semibold text-ocean-900">
+              ${route.summary}
+            </p>
+          </div>
+
+          <div>
+            <h3 class="font-serif text-xl font-extrabold text-ocean-900 flex items-center gap-2 mb-4">
+              <i data-lucide="coffee" class="w-5 h-5 text-terracotta-600"></i>
+              <span>Paradas Estratégicas en el Camino / Escalas para Comer</span>
+            </h3>
+
+            <div class="relative pl-6 border-l-2 border-terracotta-600/30 space-y-6">
+              <!-- Inicio -->
+              <div class="relative">
+                <span class="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-emeraldworld-700 ring-4 ring-emeraldworld-100"></span>
+                <p class="text-[11px] font-extrabold uppercase text-emeraldworld-700">Punto de Partida</p>
+                <p class="text-base font-extrabold text-ocean-900">${origin.name}</p>
+              </div>
+
+              <!-- Paradas -->
+              ${route.stops
+                .map(
+                  (stop, i) => `
+                <div class="relative bg-terracotta-100/45 border border-terracotta-600/20 rounded-2xl p-4 sm:p-5">
+                  <span class="absolute -left-[31px] top-5 w-4 h-4 rounded-full bg-terracotta-600 ring-4 ring-terracotta-100"></span>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h4 class="text-base font-extrabold text-ocean-900">
+                      Parada ${i + 1}: ${stop.place}
+                    </h4>
+                    <span class="px-2.5 py-1 rounded-full bg-white text-terracotta-600 border border-terracotta-600/20 text-xs font-extrabold">
+                      ${stop.timing}
+                    </span>
+                  </div>
+                  <p class="text-xs font-bold text-slate-700 mb-2">
+                    📍 Dónde detenerse: <span class="font-medium">${stop.spot}</span>
+                  </p>
+                  <div class="p-3 rounded-xl bg-white border border-stone-200/80 text-xs sm:text-sm font-bold text-emeraldworld-700 mb-2">
+                    🍽️ Qué pedir aquí: ${stop.dish}
+                  </div>
+                  <p class="text-xs text-slate-600 flex items-start gap-1.5">
+                    <i data-lucide="info" class="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5"></i>
+                    <span>${stop.tip}</span>
+                  </p>
+                </div>
+              `
+                )
+                .join('')}
+
+              <!-- Destino Final -->
+              <div class="relative">
+                <span class="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-ocean-900 ring-4 ring-slate-200"></span>
+                <p class="text-[11px] font-extrabold uppercase text-ocean-900">
+                  Llegada (${route.durationText} • ${route.distanceKm.toLocaleString('es-ES')} km)
+                </p>
+                <p class="text-base font-extrabold text-ocean-900">${dest.name}</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-serif text-xl font-extrabold text-ocean-900 mb-3">
+              Atractivos Imperdibles en el Destino
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${dest.highlights
+                .map(
+                  (h) => `
+                <div class="flex items-start gap-2.5 p-3.5 rounded-2xl bg-emeraldworld-100/50 border border-emeraldworld-700/15">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-emeraldworld-700 shrink-0 mt-0.5"></i>
+                  <span class="text-xs sm:text-sm font-semibold text-slate-800">${h}</span>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.activeModalTab === 'comida') {
+        container.innerHTML = `
+          <div>
+            <h3 class="font-serif text-xl font-extrabold text-ocean-900 mb-1">
+              Mejores Restaurantes, Mercados y Huecas
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 mb-5">
+              Selección curada de sabores auténticos en ${dest.name}.
+            </p>
+
+            <div class="space-y-4">
+              ${dest.restaurants
+                .map(
+                  (r) => `
+                <div class="p-5 rounded-2xl bg-cream/70 border border-stone-200 hover:border-terracotta-600/40 transition">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h4 class="text-base sm:text-lg font-extrabold text-ocean-900">${r.name}</h4>
+                    <span class="px-3 py-1 rounded-full bg-emeraldworld-100 text-emeraldworld-700 text-xs font-extrabold">
+                      Presupuesto: ${r.price}
+                    </span>
+                  </div>
+                  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-terracotta-100 text-terracotta-600 text-xs font-extrabold mb-2.5">
+                    <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                    <span>Plato Estrella: ${r.specialty}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    ${r.description}
+                  </p>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.activeModalTab === 'cultura') {
+        container.innerHTML = `
+          <div class="space-y-5">
+            <div class="p-5 rounded-2xl bg-ocean-900 text-white">
+              <div class="flex items-center gap-2 text-amber-300 text-xs font-extrabold uppercase tracking-wider mb-1.5">
+                <i data-lucide="calendar" class="w-4 h-4"></i>
+                <span>Fiestas Tradicionales y Celebraciones</span>
+              </div>
+              <p class="text-base sm:text-lg font-bold">${dest.traditions.festivals}</p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-cream border border-stone-200 space-y-2">
+              <h4 class="font-serif text-lg font-extrabold text-ocean-900">
+                Costumbres e Identidad Local
+              </h4>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                ${dest.traditions.customs}
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-5 rounded-2xl bg-terracotta-100/50 border border-terracotta-600/20">
+                <h4 class="text-sm font-extrabold text-terracotta-600 flex items-center gap-2 mb-2">
+                  <i data-lucide="music" class="w-4 h-4"></i>
+                  <span>Música, Arte y Vestimenta</span>
+                </h4>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  ${dest.traditions.musicAndDress}
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-emeraldworld-100/50 border border-emeraldworld-700/20">
+                <h4 class="text-sm font-extrabold text-emeraldworld-700 flex items-center gap-2 mb-2">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  <span>Etiqueta y Consejo Cultural</span>
+                </h4>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  ${dest.traditions.etiquette}
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    function closeDestinationModal() {
+      document.getElementById('destination-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+      state.activeModalDestId = null;
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. ASISTENTE IA DE RUTAS INTEGRADO (GENERADOR DINÁMICO UNIVERSAL)
+    // -------------------------------------------------------------------------
+    const CUSTOM_KNOWLEDGE_BASE = {
+      'baños de agua santa, ecuador': {
+        lat: -1.3928, lng: -78.4269, isEcuador: true, country: 'Ecuador',
+        stop: 'El Arenal del Chimborazo / Ambato',
+        stopDish: 'Caldo de gallina criolla, habas con queso y chocolate caliente frente al nevado Chimborazo.',
+        restaurants: 'Café del Cielo (Luna Volcán) y Mercado Central de Baños (Llapingachos con chorizo ambateño y jugo de caña).',
+        tradition: 'Fiestas de la Virgen del Rosario de Agua Santa (Octubre) y la tradición artesanal de estirar dulce de melcocha en los marcos de madera.'
+      },
+      'santorini, grecia': {
+        lat: 36.3932, lng: 25.4615, isEcuador: false, country: 'Grecia',
+        stop: 'Aeropuerto de Atenas (ATH) / Puerto del Pireo',
+        stopDish: 'Souvlaki artesanal, ensalada griega con queso feta DOP y yogur griego con miel de tomillo.',
+        restaurants: 'Ammoudi Fish Tavern en Oia (pulpo a la brasa y fava de Santorini con alcaparras).',
+        tradition: 'Arquitectura cicládica de cúpulas azules y casas blancas encaladas sobre la caldera volcánica y festivales de música mediterránea.'
+      },
+      'cartagena de indias, colombia': {
+        lat: 10.3910, lng: -75.4794, isEcuador: false, country: 'Colombia',
+        stop: 'Escala en Bogotá (BOG) o Panamá (PTY)',
+        stopDish: 'Arepa de huevo recién frita, carimañolas de queso y limonada de coco helada.',
+        restaurants: 'La Cevichería y Portal de los Dulces (cazuela de mariscos, arroz con coco y cocadas artesanales).',
+        tradition: 'Ciudad Amurallada Patrimonio de la Humanidad, las icónicas Palenqueras con sus trajes coloridos y ritmos de cumbia y champeta.'
+      },
+      'seúl, corea del sur': {
+        lat: 37.5665, lng: 126.9780, isEcuador: false, country: 'Corea del Sur',
+        stop: 'Aeropuerto Internacional de Incheon (ICN)',
+        stopDish: 'Tteokbokki picante, mandu (empanadillas al vapor) y café helado coreano.',
+        restaurants: 'Mercado Gwangjang (Bindaetteok de frijol mungo y Bibimbap tradicional).',
+        tradition: 'Uso del traje tradicional Hanbok en los palacios reales de Gyeongbokgung y la cultura del respeto y hospitalidad coreana.'
+      }
+    };
+
+    function generateCustomAIRoute(rawDestination, style = 'gastronomia') {
+      const origin = getCurrentOrigin();
+      const key = rawDestination.toLowerCase().trim();
+      const preset = CUSTOM_KNOWLEDGE_BASE[key];
+
+      // Estimación geográfica inteligente si es un destino libre
+      const isDomesticEcuador =
+        (preset && preset.isEcuador) ||
+        key.includes('ecuador') ||
+        key.includes('loja') ||
+        key.includes('manta') ||
+        key.includes('salinas') ||
+        key.includes('otavalo') ||
+        key.includes('tena') ||
+        key.includes('vilcabamba');
+
+      let distanceKm, durationText, modeText, stopText, dishText, restText, cultureText;
+
+      if (preset) {
+        const km = Math.round(calculateHaversineKm(origin.lat, origin.lng, preset.lat, preset.lng) * (preset.isEcuador ? 1.38 : 1.08));
+        distanceKm = km;
+        const mins = preset.isEcuador ? Math.round((km / 58) * 60) : Math.round(((km / 820) + 3.5) * 60);
+        durationText = `${Math.floor(mins / 60)} h ${mins % 60} min`;
+        modeText = preset.isEcuador ? 'En auto / bus interprovincial' : `Vuelo desde ${origin.hub} + conexión`;
+        stopText = preset.stop;
+        dishText = preset.stopDish;
+        restText = preset.restaurants;
+        cultureText = preset.tradition;
+      } else if (origin.country === 'Ecuador' && isDomesticEcuador) {
+        distanceKm = 340;
+        durationText = '5 h 30 min';
+        modeText = 'En auto / transporte interprovincial';
+        stopText = `Paradores gastronómicos de la vía estatal rumbo a ${rawDestination}`;
+        dishText = 'Fritada con mote, bolón de verde mixto o caldo de gallina criolla con café pasado.';
+        restText = `Mercado Central y restaurantes típicos emblemáticos de ${rawDestination}.`;
+        cultureText = `Fiestas patronales, artesanías locales y hospitalidad tradicional ecuatoriana en ${rawDestination}.`;
+      } else {
+        distanceKm = 6850;
+        durationText = '11 h 45 min';
+        modeText = `Vuelo internacional desde ${origin.hub} + escala`;
+        stopText = `Terminal de conexión internacional y acceso local a ${rawDestination}`;
+        dishText = `Especialidades regionales de temporada y café local antes de llegar a ${rawDestination}.`;
+        restText = `Mercados tradicionales y restaurantes de cocina de autor local en el centro histórico de ${rawDestination}.`;
+        cultureText = `Festividades tradicionales, arquitectura patrimonial y costumbres locales propias de ${rawDestination}.`;
+      }
+
+      const styleFocusBanner =
+        style === 'gastronomia'
+          ? 'Enfoque priorizado: Ruta culinaria, mercados y paradas obligatorias para comer.'
+          : style === 'cultura'
+          ? 'Enfoque priorizado: Patrimonio histórico, festivales y etiqueta cultural.'
+          : 'Enfoque priorizado: Miradores naturales, rutas panorámicas y aventura.';
+
+      const card = document.getElementById('ai-result-card');
+      card.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-terracotta-600">
+                Itinerario Generado • ${styleFocusBanner}
+              </span>
+              <h3 class="font-serif text-2xl font-extrabold text-ocean-900">
+                ${origin.name.split(',')[0]} ➔ ${rawDestination}
+              </h3>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-full bg-emeraldworld-100 text-emeraldworld-700 text-xs font-extrabold">
+              ${durationText} • ${distanceKm.toLocaleString('es-ES')} km
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-cream border border-stone-200">
+              <p class="font-extrabold text-ocean-900 mb-1 flex items-center gap-1.5">
+                <i data-lucide="navigation" class="w-4 h-4 text-terracotta-600"></i>
+                <span>Modo de Viaje</span>
+              </p>
+              <p class="text-slate-700 font-medium">${modeText}</p>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-terracotta-100/60 border border-terracotta-600/20">
+              <p class="font-extrabold text-terracotta-600 mb-1 flex items-center gap-1.5">
+                <i data-lucide="coffee" class="w-4 h-4"></i>
+                <span>Dónde Parar a Comer</span>
+              </p>
+              <p class="text-slate-800 font-semibold">${stopText}: <span class="font-normal">${dishText}</span></p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emeraldworld-100/50 border border-emeraldworld-700/15 text-xs sm:text-sm">
+            <p class="font-extrabold text-emeraldworld-700 mb-1 flex items-center gap-1.5">
+              <i data-lucide="utensils" class="w-4 h-4"></i>
+              <span>Restaurantes y Platos Imperdibles en Destino</span>
+            </p>
+            <p class="text-slate-700">${restText}</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-stone-200 text-xs sm:text-sm">
+            <p class="font-extrabold text-ocean-900 mb-1 flex items-center gap-1.5">
+              <i data-lucide="landmark" class="w-4 h-4 text-amber-600"></i>
+              <span>Cultura y Tradiciones Vivas</span>
+            </p>
+            <p class="text-slate-700">${cultureText}</p>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. GEOLOCALIZACIÓN REAL DEL NAVEGADOR (GPS)
+    // -------------------------------------------------------------------------
+    function handleGpsDetection() {
+      if (!navigator.geolocation) {
+        showToast('Tu navegador no soporta geolocalización GPS.', 'warning');
+        return;
+      }
+
+      showToast('Obteniendo coordenadas GPS actuales...');
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          // Detectar si las coordenadas están dentro de Ecuador continental aproximado
+          const inEcuador =
+            latitude >= -5.05 && latitude <= 1.45 && longitude >= -81.1 && longitude <= -75.15;
+
+          state.customGpsOrigin = {
+            id: 'gps',
+            name: `Mi Ubicación GPS (${latitude.toFixed(2)}, ${longitude.toFixed(2)})`,
+            country: inEcuador ? 'Ecuador' : 'Ubicación GPS',
+            continent: inEcuador ? 'América' : 'Global',
+            lat: latitude,
+            lng: longitude,
+            hub: inEcuador ? 'Guayaquil / Quito' : 'Aeropuerto Internacional cercano'
+          };
+          state.selectedOriginId = 'gps';
+
+          renderOriginSelect();
+          renderDestinationsGrid();
+          generateCustomAIRoute('Baños de Agua Santa, Ecuador', 'gastronomia');
+          showToast('¡Ubicación GPS actualizada! Distancias recalculadas.', 'success');
+        },
+        () => {
+          showToast('No se pudo acceder al GPS. Selecciona tu ciudad manualmente.', 'warning');
+        },
+        { timeout: 7000 }
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. INICIALIZACIÓN Y EVENT LISTENERS GLOBALES
+    // -------------------------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      renderOriginSelect();
+      renderContinentFilters();
+      renderDestinationsGrid();
+      generateCustomAIRoute('Baños de Agua Santa, Ecuador', 'gastronomia');
+
+      // Cambio de ciudad de origen
+      document.getElementById('origin-select').addEventListener('change', (e) => {
+        state.selectedOriginId = e.target.value;
+        renderOriginSelect();
+        renderDestinationsGrid();
+        const currentDestInput = document.getElementById('ai-destination-input').value.trim();
+        generateCustomAIRoute(
+          currentDestInput || 'Baños de Agua Santa, Ecuador',
+          document.getElementById('ai-style-select').value
+        );
+        showToast(`Origen actualizado a ${getCurrentOrigin().name}`, 'success');
+      });
+
+      // Botón GPS
+      document.getElementById('gps-btn').addEventListener('click', handleGpsDetection);
+
+      // Buscador en tiempo real
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+        renderDestinationsGrid();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderDestinationsGrid();
+      });
+
+      // Ordenar resultados
+      document.getElementById('sort-select').addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        renderDestinationsGrid();
+      });
+
+      // Restablecer filtros
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        state.selectedContinent = 'Todos';
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderContinentFilters();
+        renderDestinationsGrid();
+      });
+
+      // Eventos del Modal
+      document.getElementById('close-modal-btn').addEventListener('click', closeDestinationModal);
+      document.getElementById('modal-done-btn').addEventListener('click', closeDestinationModal);
+      document.getElementById('destination-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'destination-modal') closeDestinationModal();
+      });
+
+      document.getElementById('modal-fav-btn').addEventListener('click', () => {
+        if (state.activeModalDestId) toggleFavorite(state.activeModalDestId);
+      });
+
+      document.querySelectorAll('.modal-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!state.activeModalDestId) return;
+          state.activeModalTab = btn.dataset.tab;
+          const dest = DESTINATIONS.find((d) => d.id === state.activeModalDestId);
+          const route = computeRouteDetails(getCurrentOrigin(), dest);
+          renderModalTabContent(dest, route);
+        });
+      });
+
+      // Tecla Escape para cerrar modal
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.activeModalDestId) {
+          closeDestinationModal();
+        }
+      });
+
+      // Formulario Asistente IA
+      document.getElementById('ai-route-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const destText = document.getElementById('ai-destination-input').value.trim();
+        const style = document.getElementById('ai-style-select').value;
+        if (!destText) return;
+        generateCustomAIRoute(destText, style);
+        showToast(`¡Itinerario generado para ${destText}!`, 'success');
+      });
+
+      // Botones rápidos del Asistente IA
+      document.querySelectorAll('.quick-ai-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const destName = btn.dataset.quickDest;
+          document.getElementById('ai-destination-input').value = destName;
+          const style = document.getElementById('ai-style-select').value;
+          generateCustomAIRoute(destName, style);
+        });
+      });
+
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
